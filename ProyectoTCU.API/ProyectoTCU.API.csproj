@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ProyectoTCU.API</RootNamespace>
+    <AssemblyName>ProyectoTCU.API</AssemblyName>
+    <!-- Mismos User Secrets que el MVC (Gmail, etc.). Garantiza que VS los cargue por el
+         mecanismo estándar en Development, además del AddUserSecrets explícito de Program.cs. -->
+    <UserSecretsId>1fa63cb1-ca3a-4efb-b055-376b87136c21</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Validación de JWT Bearer (la API NO emite tokens; los valida). -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.9" />
+    <!-- OpenAPI nativo de .NET 10 (D4). -->
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ProyectoTCU.Backend\ProyectoTCU.Backend.csproj" />
+    <ProjectReference Include="..\ProyectoTCU.Contracts\ProyectoTCU.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>
