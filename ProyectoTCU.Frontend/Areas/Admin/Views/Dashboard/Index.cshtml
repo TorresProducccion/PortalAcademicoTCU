@@ -1,0 +1,103 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Resumen";
+    ViewData["ActiveMenu"] = "resumen";
+}
+
+<h1 class="h4 mb-3">Resumen</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="metric d-flex align-items-center gap-3">
+            <div class="ic bg-azul-50 text-primary"><i class="bi bi-file-text"></i></div>
+            <div><div class="stat-num" style="font-size:1.6rem">@Model.TotalPublicaciones</div><div class="small text-secondary">Publicaciones</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="metric d-flex align-items-center gap-3">
+            <div class="ic bg-verde-50 text-verde"><i class="bi bi-people"></i></div>
+            <div><div class="stat-num" style="font-size:1.6rem">@Model.TotalUsuarios</div><div class="small text-secondary">Usuarios</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="metric d-flex align-items-center gap-3">
+            <div class="ic bg-azul-50 text-primary"><i class="bi bi-hourglass-split"></i></div>
+            <div><div class="stat-num" style="font-size:1.6rem">@Model.TotalPendientes</div><div class="small text-secondary">Pendientes</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="metric d-flex align-items-center gap-3">
+            <div class="ic bg-verde-50 text-verde"><i class="bi bi-chat-dots"></i></div>
+            <div><div class="stat-num" style="font-size:1.6rem">@Model.TotalComentarios</div><div class="small text-secondary">Comentarios</div></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card border h-100">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+                <span>Publicaciones recientes</span>
+                <a class="small text-decoration-none" asp-area="Admin" asp-controller="Publicaciones" asp-action="Index">Ver todas</a>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.PublicacionesRecientes.Count == 0)
+                {
+                    <div class="text-secondary small p-3">Aún no hay publicaciones.</div>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var pub in Model.PublicacionesRecientes)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div class="me-2">
+                                    <a class="fw-semibold text-decoration-none" asp-area="Admin" asp-controller="Publicaciones" asp-action="Details" asp-route-id="@pub.Id">@pub.Titulo</a>
+                                    <div class="small text-secondary">
+                                        @(pub.Compania?.Nombre ?? "—") · @pub.FechaCreacion.ToString("dd/MM/yyyy")
+                                    </div>
+                                </div>
+                                <partial name="_EstadoBadge" model="pub.Estado" />
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border h-100">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+                <span>Aprobaciones pendientes</span>
+                @if (Model.TotalAprobacionesPendientes > 0)
+                {
+                    <span class="badge rounded-pill bg-primary">@Model.TotalAprobacionesPendientes</span>
+                }
+            </div>
+            <div class="card-body p-0">
+                @if (Model.AprobacionesPendientes.Count == 0)
+                {
+                    <div class="text-secondary small p-3">Sin aprobaciones pendientes.</div>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var pub in Model.AprobacionesPendientes)
+                        {
+                            <li class="list-group-item">
+                                <a class="fw-semibold text-decoration-none small" asp-area="Admin" asp-controller="Publicaciones" asp-action="Details" asp-route-id="@pub.Id">@pub.Titulo</a>
+                                <div class="small text-secondary">@(pub.Autor?.NombreCompleto ?? "—")</div>
+                            </li>
+                        }
+                    </ul>
+                    @if (Model.TotalAprobacionesPendientes > Model.AprobacionesPendientes.Count)
+                    {
+                        <div class="p-2 text-center">
+                            <a class="small text-decoration-none" asp-area="Admin" asp-controller="Aprobaciones" asp-action="Index">Ver todas</a>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

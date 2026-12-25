@@ -1,0 +1,38 @@
+@model AuditoriaIndexViewModel
+@{
+    ViewData["Title"] = "Auditoría";
+    ViewData["ActiveMenu"] = "auditoria";
+    var r = Model.Resultado;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Auditoría</h1>
+    <span class="text-secondary small">@r.Total registro(s)</span>
+</div>
+
+<div class="card border">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0 js-datatable">
+            <thead>
+                <tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>Detalle</th><th>IP</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var registro in r.Items)
+                {
+                    <tr>
+                        <td class="small text-nowrap">@registro.Fecha.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                        <td class="small">@(registro.UsuarioNombre ?? "—")</td>
+                        <td><span class="badge bg-azul-50 text-azul-700">@registro.Accion</span></td>
+                        <td class="small text-secondary">@registro.Entidad@(registro.EntidadId is null ? "" : $" #{registro.EntidadId}")</td>
+                        <td class="small">@registro.Detalle</td>
+                        <td class="small text-secondary">@registro.DireccionIp</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_DataTablesScripts" />
+}

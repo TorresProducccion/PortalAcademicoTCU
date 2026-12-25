@@ -1,0 +1,20 @@
+@model Publicacion
+@{
+    ViewData["Title"] = "Eliminar publicación";
+    ViewData["ActiveMenu"] = "publicaciones";
+}
+
+<h1 class="h4 mb-3">Eliminar publicación</h1>
+
+<div class="card border p-4" style="max-width:560px">
+    <p>¿Seguro que deseas eliminar <strong>@Model.Titulo</strong>? Esta acción no se puede deshacer.</p>
+    <div class="small text-secondary mb-3 d-flex flex-wrap gap-2 align-items-center">
+        <span class="badge-cat @(Model.Categoria?.Color == "verde" ? "verde" : "")">@(Model.Categoria?.Nombre ?? "—")</span> · <span>@(Model.Nivel?.Nombre ?? "—")</span> ·
+        <partial name="_EstadoBadge" model="Model.Estado" />
+    </div>
+    <form asp-action="Delete" method="post" class="d-flex gap-2">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Sí, eliminar</button>
+        <a asp-action="Index" class="btn btn-light-soft">Cancelar</a>
+    </form>
+</div>

@@ -1,0 +1,28 @@
+@model CompaniaFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+<input type="hidden" asp-for="Id" />
+
+<div class="mb-3">
+    <label asp-for="Nombre" class="form-label small fw-semibold"></label>
+    <input asp-for="Nombre" class="form-control" placeholder="Nombre de la compañía" />
+    <span asp-validation-for="Nombre" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Codigo" class="form-label small fw-semibold"></label>
+    <input asp-for="Codigo" class="form-control text-uppercase" placeholder="ENB" style="max-width:200px" />
+    <span asp-validation-for="Codigo" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Descripcion" class="form-label small fw-semibold"></label>
+    <textarea asp-for="Descripcion" class="form-control" rows="2" placeholder="Descripción breve (opcional)"></textarea>
+    <span asp-validation-for="Descripcion" class="text-danger small"></span>
+</div>
+
+<div class="form-check form-switch mb-4">
+    <input asp-for="Activa" class="form-check-input" />
+    <label asp-for="Activa" class="form-check-label small"></label>
+</div>

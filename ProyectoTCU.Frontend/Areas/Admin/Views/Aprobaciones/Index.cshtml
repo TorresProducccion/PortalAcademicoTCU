@@ -1,0 +1,78 @@
+@model IReadOnlyList<Publicacion>
+@{
+    ViewData["Title"] = "Aprobaciones";
+    ViewData["ActiveMenu"] = "aprobaciones";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Aprobaciones pendientes</h1>
+    <span class="badge bg-primary rounded-pill">@Model.Count</span>
+</div>
+
+<div class="card border">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Título</th><th>Autor</th><th>Compañía</th><th>Nivel</th><th>Enviada</th><th class="text-end">Acción</th></tr></thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-secondary py-4">No hay publicaciones esperando aprobación. 🎉</td></tr>
+                }
+                @foreach (var pub in Model)
+                {
+                    <tr>
+                        <td><a asp-controller="Publicaciones" asp-action="Details" asp-route-id="@pub.Id" class="fw-semibold">@pub.Titulo</a></td>
+                        <td class="small text-secondary">@(pub.Autor?.NombreCompleto ?? "—")</td>
+                        <td class="small text-secondary">@(pub.Compania?.Nombre ?? "—")</td>
+                        <td class="small text-secondary">@(pub.Nivel?.Nombre ?? "—")</td>
+                        <td class="small text-secondary">@pub.FechaCreacion.ToLocalTime().ToString("dd MMM")</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-light-soft" asp-controller="Publicaciones" asp-action="Details" asp-route-id="@pub.Id" title="Revisar"><i class="bi bi-eye"></i></a>
+                            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal"
+                                    data-bs-target="#modalRechazo" data-pub-id="@pub.Id" data-pub-titulo="@pub.Titulo">
+                                Rechazar
+                            </button>
+                            <form asp-action="Aprobar" asp-route-id="@pub.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-primary">Aprobar</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="modalRechazo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form id="formRechazo" method="post" class="modal-content">
+            @Html.AntiForgeryToken()
+            <div class="modal-header">
+                <h2 class="h6 modal-title">Rechazar <span id="rechazoTitulo"></span></h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label small fw-semibold">Motivo del rechazo</label>
+                <textarea name="motivo" class="form-control" rows="3" maxlength="500" required
+                          placeholder="Explica al tutor qué debe corregir…"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light-soft" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-danger"><i class="bi bi-x-lg"></i> Rechazar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // El modal de rechazo es compartido: al abrirlo se fija la publicación destino.
+        document.getElementById('modalRechazo').addEventListener('show.bs.modal', e => {
+            const boton = e.relatedTarget;
+            document.getElementById('formRechazo').action =
+                '@Url.Action("Rechazar")/' + boton.getAttribute('data-pub-id');
+            document.getElementById('rechazoTitulo').textContent =
+                '«' + boton.getAttribute('data-pub-titulo') + '»';
+        });
+    </script>
+}

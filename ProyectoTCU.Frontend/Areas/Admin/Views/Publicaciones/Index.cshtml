@@ -1,0 +1,86 @@
+@model PublicacionIndexViewModel
+@{
+    ViewData["Title"] = "Publicaciones";
+    ViewData["ActiveMenu"] = "publicaciones";
+    var r = Model.Resultado;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Publicaciones</h1>
+    <a class="btn btn-primary btn-sm" asp-action="Create"><i class="bi bi-plus-lg"></i> Nueva publicación</a>
+</div>
+
+@if (User.IsInRole("Administrador"))
+{
+    <p class="small text-secondary mb-3"><i class="bi bi-info-circle"></i> Las publicaciones <span class="badge rounded-pill bg-dark-subtle text-dark">En papelera</span> fueron eliminadas por su autor; podés restaurarlas o eliminarlas definitivamente.</p>
+}
+
+<div class="card border">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0 js-datatable">
+            <thead>
+                <tr>
+                    <th>Título</th><th>Compañía</th><th>Categoría</th><th>Nivel</th><th>Estado</th><th>Autor</th><th class="text-end no-sort">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var pub in r.Items)
+                {
+                    <tr>
+                        <td>
+                            @if (pub.Eliminada)
+                            {
+                                <span class="fw-semibold text-secondary">@pub.Titulo</span>
+                            }
+                            else
+                            {
+                                <a asp-action="Details" asp-route-id="@pub.Id" class="fw-semibold text-decoration-none">@pub.Titulo</a>
+                            }
+                            @if (pub.Destacada)
+                            {
+                                <i class="bi bi-star-fill text-warning ms-1" title="Destacada"></i>
+                            }
+                        </td>
+                        <td class="small text-secondary">@(pub.Compania?.Nombre ?? "—")</td>
+                        <td><span class="badge-cat @(pub.Categoria?.Color == "verde" ? "verde" : "")">@(pub.Categoria?.Nombre ?? "—")</span></td>
+                        <td class="small text-secondary">@(pub.Nivel?.Nombre ?? "—")</td>
+                        <td>
+                            @if (pub.Eliminada)
+                            {
+                                <span class="badge rounded-pill bg-dark-subtle text-dark" title="@(pub.FechaEliminacion?.ToLocalTime().ToString("dd MMM yyyy HH:mm"))@(pub.EliminadaPor?.NombreCompleto is string q ? $" · por {q}" : "")"><i class="bi bi-trash"></i> En papelera</span>
+                            }
+                            else
+                            {
+                                <partial name="_EstadoBadge" model="pub.Estado" />
+                            }
+                        </td>
+                        <td class="small text-secondary">@(pub.Autor?.NombreCompleto ?? "—")</td>
+                        <td class="text-end text-nowrap">
+                            @if (pub.Eliminada)
+                            {
+                                @* Las filas en papelera solo las ve el Admin (la API las filtra para los demás roles). *@
+                                <form asp-action="Restaurar" asp-route-id="@pub.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Restaurar"><i class="bi bi-arrow-counterclockwise"></i> Restaurar</button>
+                                </form>
+                                <form asp-action="EliminarDefinitivo" asp-route-id="@pub.Id" method="post" class="d-inline"
+                                      data-confirmar="¿Eliminar DEFINITIVAMENTE «@pub.Titulo»? Esta acción no se puede deshacer." data-confirmar-tipo="peligro">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar definitivamente"><i class="bi bi-trash3"></i></button>
+                                </form>
+                            }
+                            else
+                            {
+                                <a class="btn btn-sm btn-light-soft" asp-action="Edit" asp-route-id="@pub.Id" title="Editar"><i class="bi bi-pencil"></i></a>
+                                <a class="btn btn-sm btn-light-soft" asp-action="Details" asp-route-id="@pub.Id" title="Ver"><i class="bi bi-eye"></i></a>
+                                <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@pub.Id" title="Enviar a la papelera"><i class="bi bi-trash"></i></a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_DataTablesScripts" />
+}

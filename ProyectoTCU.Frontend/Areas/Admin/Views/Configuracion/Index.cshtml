@@ -1,0 +1,134 @@
+@model ConfiguracionIndexViewModel
+@{
+    ViewData["Title"] = "Configuración Institucional";
+    ViewData["ActiveMenu"] = "configuracion";
+}
+
+<h1 class="h4 mb-1">Configuración Institucional</h1>
+<p class="text-secondary">Centraliza la identidad y los ajustes generales del sistema.</p>
+
+<div class="row g-3">
+    <!-- ===== Logo ===== -->
+    <div class="col-lg-6">
+        <div class="card border h-100">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-image text-primary"></i> Logo institucional</div>
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="border rounded p-2 d-flex align-items-center justify-content-center" style="width:96px;height:84px">
+                        <svg style="width:72px;height:64px"><use href="#logo" /></svg>
+                    </div>
+                    <div class="small text-secondary">
+                        <div><strong>Logo actual</strong> @(Model.TieneLogo ? "" : "(por defecto)")</div>
+                        @if (Model.LogoFecha is not null)
+                        {
+                            <div>Actualizado: @Model.LogoFecha.Value.ToLocalTime().ToString("dd MMM yyyy HH:mm")</div>
+                            <div>Por: @(Model.LogoUsuario ?? "—")</div>
+                        }
+                    </div>
+                </div>
+
+                <form asp-action="SubirLogo" method="post" enctype="multipart/form-data">
+                    <label class="form-label small fw-semibold">Archivo SVG</label>
+                    <input type="file" name="archivo" id="archivo-logo" class="form-control" accept=".svg,image/svg+xml" required />
+                    <div class="form-text">
+                        Seleccione un archivo SVG con el logotipo oficial de la institución.
+                        El logo se actualizará automáticamente en todo el sistema.
+                    </div>
+
+                    <div id="preview-wrap" class="border rounded p-3 my-3 text-center d-none">
+                        <div class="small text-secondary mb-2">Vista previa</div>
+                        <div id="preview-logo" style="max-height:120px"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" data-loading-text="Subiendo…">
+                        <i class="bi bi-upload"></i> Actualizar logo
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Colores ===== -->
+    <div class="col-lg-6">
+        <div class="card border h-100">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-palette text-primary"></i> Colores institucionales</div>
+            <div class="card-body">
+                <form asp-action="GuardarColores" method="post">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label class="form-label small fw-semibold">Color principal</label>
+                            <input type="color" name="colorPrimario" value="@Model.ColorPrimario" class="form-control form-control-color" style="width:100%" />
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label small fw-semibold">Color secundario</label>
+                            <input type="color" name="colorSecundario" value="@Model.ColorSecundario" class="form-control form-control-color" style="width:100%" />
+                        </div>
+                    </div>
+                    <div class="form-text mb-3">
+                        Se aplican al navbar, botones, enlaces y elementos destacados. Elige colores con
+                        suficiente contraste sobre fondo claro y oscuro para mantener la accesibilidad.
+                    </div>
+                    <div class="d-flex gap-2 mb-3">
+                        <button type="button" class="btn btn-primary btn-sm">Botón principal</button>
+                        <span class="badge-cat verde">Etiqueta</span>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Guardar colores</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Configuraciones activas ===== -->
+    <div class="col-12">
+        <div class="card border">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-list-columns text-primary"></i> Configuraciones activas</div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Grupo</th><th>Configuración</th><th>Tipo</th><th>Estado</th></tr></thead>
+                    <tbody>
+                        @foreach (var c in Model.Todas)
+                        {
+                            <tr>
+                                <td class="small text-secondary">@c.Grupo</td>
+                                <td><strong class="small">@c.Etiqueta</strong> <span class="small text-secondary">@c.Clave</span></td>
+                                <td><span class="badge bg-azul-50 text-azul-700">@c.Tipo</span></td>
+                                <td>
+                                    @if (string.IsNullOrWhiteSpace(c.Valor))
+                                    {
+                                        <span class="badge rounded-pill bg-secondary-subtle text-secondary">Sin definir</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge rounded-pill bg-success-subtle text-success">Definido</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Vista previa del SVG seleccionado antes de subirlo.
+        document.getElementById('archivo-logo')?.addEventListener('change', function (e) {
+            var file = e.target.files && e.target.files[0];
+            var wrap = document.getElementById('preview-wrap');
+            var box = document.getElementById('preview-logo');
+            if (!file || !/svg/i.test(file.type) && !/\.svg$/i.test(file.name)) {
+                wrap.classList.add('d-none'); box.innerHTML = ''; return;
+            }
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+                box.innerHTML = ev.target.result;
+                var svg = box.querySelector('svg');
+                if (svg) { svg.style.maxHeight = '120px'; svg.style.maxWidth = '100%'; svg.removeAttribute('width'); svg.removeAttribute('height'); }
+                wrap.classList.remove('d-none');
+            };
+            reader.readAsText(file);
+        });
+    </script>
+}

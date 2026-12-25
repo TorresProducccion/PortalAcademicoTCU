@@ -1,0 +1,71 @@
+@model RecursoFormViewModel
+@{
+    ViewData["Title"] = "Editar recurso";
+    ViewData["ActiveMenu"] = "recursos";
+}
+
+<nav class="small text-secondary mb-2"><a asp-action="Index">Recursos</a> › <strong class="text-dark">Editar</strong></nav>
+<h1 class="h4 mb-3">Editar recurso (PDF)</h1>
+
+<div class="card border p-4" style="max-width:680px">
+    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+        <input type="hidden" asp-for="Id" />
+
+        <div class="mb-3">
+            <label asp-for="Nombre" class="form-label small fw-semibold"></label>
+            <input asp-for="Nombre" class="form-control" placeholder="Nombre visible del recurso" />
+            <span asp-validation-for="Nombre" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Archivo" class="form-label small fw-semibold">Reemplazar archivo (opcional)</label>
+            <input asp-for="Archivo" class="form-control" type="file" accept=".pdf" />
+            <span asp-validation-for="Archivo" class="text-danger small"></span>
+            <div class="form-text">
+                @if (!string.IsNullOrEmpty(Model.NombreArchivoActual))
+                {
+                    <span><i class="bi bi-file-earmark-pdf text-danger"></i> Archivo actual: <strong>@Model.NombreArchivoActual</strong>. </span>
+                }
+                Deja este campo vacío para conservar el archivo actual. Solo PDF, máximo 10 MB.
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="CompaniaId" class="form-label small fw-semibold"></label>
+                @* La compañía se fija al crear y NO cambia al editar (preserva el historial). *@
+                <input type="hidden" asp-for="CompaniaId" />
+                <input class="form-control" value="@Model.CompaniaNombre" disabled readonly />
+                <div class="form-text">La compañía no se modifica al editar (se conserva la original).</div>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="PublicacionId" class="form-label small fw-semibold"></label>
+                <select asp-for="PublicacionId" asp-items="Model.PublicacionesDisponibles" class="form-select">
+                    <option value="">— Sin asociar —</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="CategoriaId" class="form-label small fw-semibold"></label>
+                <select asp-for="CategoriaId" asp-items="Model.CategoriasDisponibles" class="form-select">
+                    <option value="">— Opcional —</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="NivelAcademicoId" class="form-label small fw-semibold"></label>
+                <select asp-for="NivelAcademicoId" asp-items="Model.NivelesDisponibles" class="form-select">
+                    <option value="">— Opcional —</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Guardar cambios</button>
+            <a asp-action="Index" class="btn btn-light-soft">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

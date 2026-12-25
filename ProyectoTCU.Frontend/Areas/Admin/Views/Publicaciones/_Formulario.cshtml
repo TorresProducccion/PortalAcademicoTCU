@@ -1,0 +1,110 @@
+@model PublicacionFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+<input type="hidden" asp-for="Id" />
+
+<div class="mb-3">
+    <label asp-for="Titulo" class="form-label small fw-semibold"></label>
+    <input asp-for="Titulo" class="form-control" placeholder="Título de la publicación" />
+    <span asp-validation-for="Titulo" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Resumen" class="form-label small fw-semibold"></label>
+    <textarea asp-for="Resumen" class="form-control" rows="2" placeholder="Breve descripción"></textarea>
+    <span asp-validation-for="Resumen" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="CompaniaId" class="form-label small fw-semibold"></label>
+    @if (Model.Id > 0)
+    {
+        @* La compañía se fija al crear y NO cambia al editar (preserva el historial). *@
+        <input type="hidden" asp-for="CompaniaId" />
+        <input class="form-control" style="max-width:380px" value="@Model.CompaniaNombre" disabled readonly />
+        <div class="form-text">La compañía se asigna al crear y no se modifica (se conserva la original).</div>
+    }
+    else
+    {
+        <select asp-for="CompaniaId" asp-items="Model.CompaniasDisponibles" class="form-select" style="max-width:380px">
+            <option value="">— Selecciona la compañía —</option>
+        </select>
+        <span asp-validation-for="CompaniaId" class="text-danger small"></span>
+    }
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <label asp-for="CategoriaId" class="form-label small fw-semibold"></label>
+        <select asp-for="CategoriaId" asp-items="Model.CategoriasDisponibles" class="form-select">
+            <option value="">— Selecciona —</option>
+        </select>
+        <span asp-validation-for="CategoriaId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="NivelAcademicoId" class="form-label small fw-semibold"></label>
+        <select asp-for="NivelAcademicoId" asp-items="Model.NivelesDisponibles" class="form-select">
+            <option value="">— Selecciona —</option>
+        </select>
+        <span asp-validation-for="NivelAcademicoId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        @if (Model.PuedeElegirEstado)
+        {
+            <label asp-for="Estado" class="form-label small fw-semibold"></label>
+            <select asp-for="Estado" asp-items="Html.GetEnumSelectList<EstadoPublicacion>()" class="form-select"></select>
+        }
+        else
+        {
+            <label class="form-label small fw-semibold">Estado</label>
+            <div class="pt-1"><partial name="_EstadoBadge" model="Model.Estado" /></div>
+            <div class="form-text">El estado cambia mediante el flujo de aprobación.</div>
+        }
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Contenido" class="form-label small fw-semibold"></label>
+    <textarea asp-for="Contenido" class="form-control" rows="8" placeholder="Escribe el contenido de la publicación…"></textarea>
+</div>
+
+<div class="form-check mb-4">
+    <input asp-for="Destacada" class="form-check-input" />
+    <label asp-for="Destacada" class="form-check-label small"></label>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <label asp-for="Portada" class="form-label small fw-semibold"></label>
+        @if (Model.TienePortada)
+        {
+            <div class="mb-2">
+                <img src="/contenido/portada/@Model.Id" alt="Portada actual" style="max-height:80px;border-radius:.5rem" />
+                <div class="form-check mt-1">
+                    <input asp-for="QuitarPortada" class="form-check-input" />
+                    <label asp-for="QuitarPortada" class="form-check-label small">Quitar portada</label>
+                </div>
+            </div>
+        }
+        <input asp-for="Portada" class="form-control" type="file" accept="image/*" />
+        <span asp-validation-for="Portada" class="text-danger small"></span>
+        <div class="form-text">Imagen opcional (jpg, png, webp; máx 4 MB).</div>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Pdf" class="form-label small fw-semibold"></label>
+        @if (!string.IsNullOrEmpty(Model.PdfNombreActual))
+        {
+            <div class="mb-2 small">
+                <i class="bi bi-file-earmark-pdf text-danger"></i> @Model.PdfNombreActual
+                <div class="form-check mt-1">
+                    <input asp-for="QuitarPdf" class="form-check-input" />
+                    <label asp-for="QuitarPdf" class="form-check-label small">Quitar PDF</label>
+                </div>
+            </div>
+        }
+        <input asp-for="Pdf" class="form-control" type="file" accept=".pdf" />
+        <span asp-validation-for="Pdf" class="text-danger small"></span>
+        <div class="form-text">PDF opcional (máx 10 MB). Subir uno nuevo reemplaza el actual.</div>
+    </div>
+</div>

@@ -1,0 +1,18 @@
+@{
+    var seccion = ViewData["Seccion"] as string ?? "Sección";
+    ViewData["Title"] = seccion;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">@seccion</h1>
+</div>
+
+<div class="card border">
+    <div class="card-body text-center py-5">
+        <div class="cat-ico bg-azul-50 text-primary mx-auto mb-3" style="width:60px;height:60px;font-size:1.8rem">
+            <i class="bi bi-cone-striped"></i>
+        </div>
+        <h2 class="h5">Módulo en construcción</h2>
+        <p class="text-secondary mb-0">La sección «@seccion» se implementará en una próxima iteración.</p>
+    </div>
+</div>

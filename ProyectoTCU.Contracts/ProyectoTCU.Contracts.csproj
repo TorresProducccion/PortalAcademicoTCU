@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ProyectoTCU.Contracts</RootNamespace>
+    <AssemblyName>ProyectoTCU.Contracts</AssemblyName>
+  </PropertyGroup>
+
+  <!--
+    Contratos compartidos entre el MVC y la API: DTOs, Requests, Responses, Enums y
+    opciones de configuración. En la Fase 0 solo contiene la configuración JWT;
+    los DTOs por módulo se agregan cuando cada módulo se migre (fases posteriores).
+  -->
+
+</Project>

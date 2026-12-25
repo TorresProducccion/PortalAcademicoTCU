@@ -1,0 +1,31 @@
+@model CategoriaFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+<input type="hidden" asp-for="Id" />
+
+<div class="mb-3">
+    <label asp-for="Nombre" class="form-label small fw-semibold"></label>
+    <input asp-for="Nombre" class="form-control" placeholder="Nombre de la categoría" />
+    <span asp-validation-for="Nombre" class="text-danger small"></span>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-7">
+        <label asp-for="Icono" class="form-label small fw-semibold"></label>
+        <input asp-for="Icono" class="form-control" placeholder="bi-calculator" />
+        <span asp-validation-for="Icono" class="text-danger small"></span>
+        <div class="form-text">Clase de <a href="https://icons.getbootstrap.com/" target="_blank" rel="noopener">Bootstrap Icons</a>.</div>
+    </div>
+    <div class="col-md-5">
+        <label asp-for="Color" class="form-label small fw-semibold"></label>
+        <select asp-for="Color" class="form-select">
+            <option value="azul">Azul</option>
+            <option value="verde">Verde</option>
+        </select>
+    </div>
+</div>
+
+<div class="form-check form-switch mb-4">
+    <input asp-for="Activa" class="form-check-input" />
+    <label asp-for="Activa" class="form-check-label small"></label>
+</div>

@@ -1,0 +1,47 @@
+@model UsuarioFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+<input type="hidden" asp-for="Id" />
+
+<div class="mb-3">
+    <label asp-for="NombreCompleto" class="form-label small fw-semibold"></label>
+    <input asp-for="NombreCompleto" class="form-control" placeholder="Nombre y apellidos" />
+    <span asp-validation-for="NombreCompleto" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Email" class="form-label small fw-semibold"></label>
+    @if (Model.EsEdicion)
+    {
+        <input asp-for="Email" class="form-control" readonly />
+        <div class="form-text">El correo no se puede modificar.</div>
+    }
+    else
+    {
+        <input asp-for="Email" class="form-control" placeholder="correo@ejemplo.com" />
+    }
+    <span asp-validation-for="Email" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Rol" class="form-label small fw-semibold"></label>
+    <select asp-for="Rol" asp-items="Model.RolesDisponibles" class="form-select" style="max-width:280px">
+        <option value="">— Selecciona un rol —</option>
+    </select>
+    <span asp-validation-for="Rol" class="text-danger small"></span>
+</div>
+
+<div class="mb-4">
+    <label class="form-label small fw-semibold">Compañías asignadas</label>
+    @foreach (var compania in Model.CompaniasDisponibles)
+    {
+        var companiaId = int.Parse(compania.Value);
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="CompaniaIds" value="@compania.Value"
+                   id="comp-@compania.Value" checked="@Model.CompaniaIds.Contains(companiaId)" />
+            <label class="form-check-label small" for="comp-@compania.Value">@compania.Text</label>
+        </div>
+    }
+    <div class="form-text">Coordinadores y tutores solo verán contenido de sus compañías asignadas.</div>
+</div>

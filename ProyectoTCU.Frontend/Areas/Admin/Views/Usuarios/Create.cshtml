@@ -1,0 +1,26 @@
+@model UsuarioFormViewModel
+@{
+    ViewData["Title"] = "Nuevo usuario";
+    ViewData["ActiveMenu"] = "usuarios";
+}
+
+<nav class="small text-secondary mb-2"><a asp-action="Index">Usuarios</a> › <strong class="text-dark">Nuevo</strong></nav>
+<h1 class="h4 mb-3">Nuevo usuario</h1>
+
+<div class="card border p-4" style="max-width:620px">
+    <div class="alert alert-primary d-flex align-items-center gap-2 py-2 small">
+        <i class="bi bi-envelope"></i>
+        El usuario recibirá un correo con un enlace para activar su cuenta y definir su contraseña (vence en 15 días).
+    </div>
+    <form asp-action="Create" method="post">
+        <partial name="_FormularioUsuario" model="Model" />
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-envelope-plus"></i> Crear y enviar invitación</button>
+            <a asp-action="Index" class="btn btn-light-soft">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

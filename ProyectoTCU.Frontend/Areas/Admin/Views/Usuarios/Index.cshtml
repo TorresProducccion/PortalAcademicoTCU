@@ -1,0 +1,106 @@
+@using ProyectoTCU.Backend.Models.Enums
+@model UsuarioIndexViewModel
+@{
+    ViewData["Title"] = "Usuarios";
+    ViewData["ActiveMenu"] = "usuarios";
+    var r = Model.Resultado;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Usuarios</h1>
+    <a class="btn btn-primary btn-sm" asp-action="Create"><i class="bi bi-person-plus"></i> Nuevo usuario</a>
+</div>
+
+<div class="card border">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0 js-datatable">
+            <thead>
+                <tr><th>Usuario</th><th>Rol</th><th>Compañías</th><th>Estado</th><th class="text-end no-sort">Acciones</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var fila in r.Items)
+                {
+                    var u = fila.Usuario;
+                    <tr>
+                        <td>
+                            <strong class="small">@u.NombreCompleto</strong>
+                            <div class="small text-secondary">@u.Email</div>
+                        </td>
+                        <td><span class="badge bg-azul-50 text-azul-700">@(fila.Rol ?? "—")</span></td>
+                        <td class="small text-secondary">@(fila.Companias.Count == 0 ? "—" : string.Join(", ", fila.Companias))</td>
+                        <td>
+                            @switch (u.Estado)
+                            {
+                                case EstadoCuenta.Activo:
+                                    <span class="badge rounded-pill bg-success-subtle text-success">Activo</span>
+                                    break;
+                                case EstadoCuenta.PendienteActivacion:
+                                    <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">Pendiente activación</span>
+                                    break;
+                                case EstadoCuenta.PendienteAprobacion:
+                                    <span class="badge rounded-pill bg-info-subtle text-info-emphasis">Pendiente aprobación</span>
+                                    break;
+                                case EstadoCuenta.Rechazado:
+                                    <span class="badge rounded-pill bg-danger-subtle text-danger">Rechazado</span>
+                                    break;
+                                default:
+                                    <span class="badge rounded-pill bg-secondary-subtle text-secondary">Inactivo</span>
+                                    break;
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-light-soft" asp-action="Edit" asp-route-id="@u.Id" title="Editar"><i class="bi bi-pencil"></i></a>
+                            @if (u.Estado == EstadoCuenta.Activo || u.Estado == EstadoCuenta.Inactivo)
+                            {
+                                <form asp-action="EnviarRecuperacion" asp-route-id="@u.Id" method="post" class="d-inline"
+                                      data-confirmar="¿Enviar enlace de recuperación de contraseña a @u.NombreCompleto?">
+                                    <button type="submit" class="btn btn-sm btn-light-soft" title="Enviar recuperación de contraseña"><i class="bi bi-key"></i></button>
+                                </form>
+                            }
+                            @if (u.Estado == EstadoCuenta.PendienteActivacion)
+                            {
+                                <form asp-action="ReenviarInvitacion" asp-route-id="@u.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-light-soft" title="Reenviar invitación"><i class="bi bi-envelope-arrow-up"></i></button>
+                                </form>
+                            }
+                            @if (u.Estado == EstadoCuenta.PendienteAprobacion)
+                            {
+                                <form asp-action="Aprobar" asp-route-id="@u.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Aprobar registro"><i class="bi bi-check-lg"></i> Aprobar</button>
+                                </form>
+                                <form asp-action="Rechazar" asp-route-id="@u.Id" method="post" class="d-inline"
+                                      data-confirmar="¿Rechazar el registro de @u.NombreCompleto?" data-confirmar-tipo="peligro">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Rechazar registro"><i class="bi bi-x-lg"></i></button>
+                                </form>
+                            }
+                            @if (u.Estado == EstadoCuenta.Rechazado)
+                            {
+                                <form asp-action="Aprobar" asp-route-id="@u.Id" method="post" class="d-inline"
+                                      data-confirmar="¿Aprobar (revertir el rechazo) la solicitud de @u.NombreCompleto?">
+                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Aprobar registro (revertir rechazo)"><i class="bi bi-arrow-counterclockwise"></i> Aprobar</button>
+                                </form>
+                            }
+                            @if (u.Estado == EstadoCuenta.Inactivo)
+                            {
+                                <form asp-action="Reactivar" asp-route-id="@u.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary" title="Reactivar"><i class="bi bi-person-check"></i></button>
+                                </form>
+                            }
+                            @if (u.Estado == EstadoCuenta.Activo)
+                            {
+                                <form asp-action="Desactivar" asp-route-id="@u.Id" method="post" class="d-inline"
+                                      data-confirmar="¿Desactivar a @u.NombreCompleto? No podrá iniciar sesión." data-confirmar-tipo="peligro">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Desactivar"><i class="bi bi-person-dash"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_DataTablesScripts" />
+}

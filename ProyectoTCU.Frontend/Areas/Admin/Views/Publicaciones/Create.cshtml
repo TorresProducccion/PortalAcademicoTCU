@@ -1,0 +1,22 @@
+@model PublicacionFormViewModel
+@{
+    ViewData["Title"] = "Nueva publicación";
+    ViewData["ActiveMenu"] = "publicaciones";
+}
+
+<nav class="small text-secondary mb-2"><a asp-action="Index">Publicaciones</a> › <strong class="text-dark">Nueva</strong></nav>
+<h1 class="h4 mb-3">Nueva publicación</h1>
+
+<div class="card border p-4" style="max-width:760px">
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <partial name="_Formulario" model="Model" />
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <a asp-action="Index" class="btn btn-light-soft">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

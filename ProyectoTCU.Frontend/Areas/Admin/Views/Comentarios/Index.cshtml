@@ -1,0 +1,59 @@
+@model IReadOnlyList<Comentario>
+@{
+    ViewData["Title"] = "Comentarios";
+    ViewData["ActiveMenu"] = "comentarios";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Moderación de comentarios</h1>
+    <span class="text-secondary small">@Model.Count comentario(s)</span>
+</div>
+
+<div class="card border">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0 js-datatable">
+            <thead>
+                <tr><th>Usuario</th><th>Publicación</th><th>Comentario</th><th>Fecha</th><th>Estado</th><th class="text-end no-sort">Acciones</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var comentario in Model)
+                {
+                    <tr>
+                        <td class="small"><strong>@(comentario.Usuario?.NombreCompleto ?? "Usuario")</strong></td>
+                        <td class="small text-secondary">@(comentario.Publicacion?.Titulo ?? "—")</td>
+                        <td class="small">@comentario.Contenido</td>
+                        <td class="small text-secondary text-nowrap">@comentario.FechaCreacion.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                        <td>
+                            @if (comentario.Estado == EstadoComentario.Oculto)
+                            {
+                                <span class="badge rounded-pill bg-secondary-subtle text-secondary">Oculto</span>
+                            }
+                            else
+                            {
+                                <span class="badge rounded-pill bg-success-subtle text-success">Visible</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @if (comentario.Estado == EstadoComentario.Visible)
+                            {
+                                <form asp-action="Ocultar" asp-route-id="@comentario.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-eye-slash"></i> Ocultar</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-action="Mostrar" asp-route-id="@comentario.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i> Mostrar</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_DataTablesScripts" />
+}

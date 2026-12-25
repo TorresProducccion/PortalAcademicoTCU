@@ -1,0 +1,144 @@
+@model PublicacionDetalleViewModel
+@{
+    var pub = Model.Publicacion;
+    ViewData["Title"] = pub.Titulo;
+    ViewData["ActiveMenu"] = "publicaciones";
+    var ultimoRechazo = Model.Historial.FirstOrDefault(r => r.Accion == AccionRevision.Rechazada);
+}
+
+@* Mensajes de éxito/error: toasts globales (SweetAlert2). *@
+
+<nav class="small text-secondary mb-2"><a asp-action="Index">Publicaciones</a> › <strong class="text-dark">Detalle</strong></nav>
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <span class="badge-cat @(pub.Categoria?.Color == "verde" ? "verde" : "")">@(pub.Categoria?.Nombre ?? "Sin categoría")</span>
+        <h1 class="h4 mt-2 mb-1">@pub.Titulo</h1>
+        <div class="small text-secondary d-flex flex-wrap gap-3 align-items-center">
+            <span><i class="bi bi-mortarboard"></i> @(pub.Nivel?.Nombre ?? "—")</span>
+            <span><i class="bi bi-building"></i> @(pub.Compania?.Nombre ?? "—")</span>
+            <span><i class="bi bi-person"></i> @(pub.Autor?.NombreCompleto ?? "—")</span>
+            <span><i class="bi bi-calendar3"></i> @pub.FechaCreacion.ToLocalTime().ToString("dd MMM yyyy")</span>
+            <partial name="_EstadoBadge" model="pub.Estado" />
+            @if (pub.Destacada)
+            {
+                <span class="text-warning"><i class="bi bi-star-fill"></i> Destacada</span>
+            }
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        @if (Model.PuedeEnviar)
+        {
+            <form asp-action="EnviarAprobacion" asp-route-id="@pub.Id" method="post" class="m-0">
+                <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-send"></i> Enviar a aprobación</button>
+            </form>
+        }
+        @if (Model.PuedeRevisar)
+        {
+            <form asp-controller="Aprobaciones" asp-action="Aprobar" asp-route-id="@pub.Id" method="post" class="m-0">
+                <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-check-lg"></i> Aprobar</button>
+            </form>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalRechazo">
+                <i class="bi bi-x-lg"></i> Rechazar
+            </button>
+        }
+        <a class="btn btn-sm btn-light-soft" asp-action="Edit" asp-route-id="@pub.Id"><i class="bi bi-pencil"></i> Editar</a>
+    </div>
+</div>
+
+@if (pub.Estado == EstadoPublicacion.Rechazado && ultimoRechazo?.Motivo is not null)
+{
+    <div class="alert alert-danger d-flex align-items-center gap-2">
+        <i class="bi bi-x-octagon"></i>
+        <span><strong>Rechazada:</strong> @ultimoRechazo.Motivo — corrige el contenido y vuelve a enviarla a aprobación.</span>
+    </div>
+}
+
+@if (pub.PortadaArchivo is not null)
+{
+    <img src="/contenido/portada/@pub.Id" alt="Portada" class="rounded-4 mb-3" style="max-height:240px;width:100%;object-fit:cover" />
+}
+
+@if (pub.PdfArchivo is not null)
+{
+    <div class="mb-3">
+        <a class="btn btn-sm btn-outline-primary" href="/contenido/pdf/@pub.Id">
+            <i class="bi bi-file-earmark-pdf"></i> Descargar PDF: @pub.PdfNombreOriginal
+        </a>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(pub.Resumen))
+{
+    <p class="fs-6 text-secondary">@pub.Resumen</p>
+}
+
+<div class="card border p-4 mb-4">
+    @if (string.IsNullOrWhiteSpace(pub.Contenido))
+    {
+        <span class="text-secondary small">Esta publicación aún no tiene contenido.</span>
+    }
+    else
+    {
+        <div style="white-space:pre-wrap">@pub.Contenido</div>
+    }
+</div>
+
+<div class="card border p-4 mb-3">
+    <h2 class="h6 mb-3"><i class="bi bi-clock-history text-primary"></i> Historial de revisiones</h2>
+    @if (Model.Historial.Count == 0)
+    {
+        <span class="text-secondary small">Sin movimientos: la publicación no ha entrado al flujo de aprobación.</span>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Fecha</th><th>Acción</th><th>Revisor</th><th>Transición</th><th>Motivo</th></tr></thead>
+                <tbody>
+                    @foreach (var rev in Model.Historial)
+                    {
+                        var (css, texto) = rev.Accion switch
+                        {
+                            AccionRevision.Aprobada => ("bg-success-subtle text-success", "Aprobada"),
+                            AccionRevision.Rechazada => ("bg-danger-subtle text-danger", "Rechazada"),
+                            _ => ("bg-azul-50 text-azul-700", "Enviada")
+                        };
+                        <tr>
+                            <td class="small text-nowrap">@rev.Fecha.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                            <td><span class="badge rounded-pill @css">@texto</span></td>
+                            <td class="small">@(rev.Revisor?.NombreCompleto ?? "—")</td>
+                            <td class="small text-secondary">@rev.EstadoAnterior → @rev.EstadoNuevo</td>
+                            <td class="small">@(rev.Motivo ?? "—")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<a asp-action="Index" class="btn btn-light-soft btn-sm"><i class="bi bi-arrow-left"></i> Volver</a>
+
+@if (Model.PuedeRevisar)
+{
+    <div class="modal fade" id="modalRechazo" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form asp-controller="Aprobaciones" asp-action="Rechazar" asp-route-id="@pub.Id" method="post" class="modal-content">
+                <div class="modal-header">
+                    <h2 class="h6 modal-title">Rechazar «@pub.Titulo»</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label small fw-semibold">Motivo del rechazo</label>
+                    <textarea name="motivo" class="form-control" rows="3" maxlength="500" required
+                              placeholder="Explica al tutor qué debe corregir…"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light-soft" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-x-lg"></i> Rechazar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
