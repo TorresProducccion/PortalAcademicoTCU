@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ProyectoTCU.Backend/ProyectoTCU.Backend.csproj" />
+  <Project Path="ProyectoTCU.Contracts/ProyectoTCU.Contracts.csproj" />
+  <Project Path="ProyectoTCU.API/ProyectoTCU.API.csproj" />
+  <Project Path="ProyectoTCU.Frontend/ProyectoTCU.Frontend.csproj" />
+</Solution>
