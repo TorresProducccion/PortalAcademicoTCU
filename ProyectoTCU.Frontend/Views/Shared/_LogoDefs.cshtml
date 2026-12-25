@@ -1,0 +1,33 @@
+@inject ProyectoTCU.Backend.Services.IConfiguracionInstitucionalService Config
+@*
+    Definición del logotipo SVG. Si hay un logo cargado en Configuración Institucional
+    se usa ese; si no, el logo por defecto. Se referencia con <svg><use href="#logo"/></svg>,
+    así que actualizar el logo en el panel lo cambia en todo el sistema sin tocar código.
+*@
+@{
+    var symbol = await Config.ObtenerLogoSymbolAsync();
+}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    @if (symbol is not null)
+    {
+        @Html.Raw(symbol)
+    }
+    else
+    {
+        <symbol id="logo" viewBox="0 0 96 80">
+            <defs><clipPath id="globo"><circle cx="58" cy="42" r="26"/></clipPath></defs>
+            <circle cx="58" cy="42" r="26" fill="#E6F0F8" stroke="#B6D2E8" stroke-width="1.6"/>
+            <g clip-path="url(#globo)" fill="#5BA82E">
+                <path d="M45,24 C50,21 59,22 61,27 C62,30 58,32 61,34 C63,36 58,38 53,37 C48,36 46,40 44,36 C42,32 42,27 45,24 Z"/>
+                <path d="M55,38 C61,37 66,40 65,47 C64,55 58,64 55,64 C52,64 53,57 51,52 C49,46 49,40 55,38 Z"/>
+                <path d="M40,30 C42,31 43,33 41,35 C39,36 37,34 38,32 C38,30 39,29 40,30 Z"/>
+            </g>
+            <path d="M58,16 Q62,30 76,30 Q83,30 82,38" fill="none" stroke="#2C74B3" stroke-width="6.5" stroke-linecap="round"/>
+            <circle cx="24" cy="15" r="8.5" fill="#2C74B3"/>
+            <path d="M24,24 L24,49" stroke="#2C74B3" stroke-width="9.5" stroke-linecap="round"/>
+            <path d="M24,49 L12,73" stroke="#2C74B3" stroke-width="9.5" stroke-linecap="round"/>
+            <path d="M24,49 L36,69" stroke="#2C74B3" stroke-width="9.5" stroke-linecap="round"/>
+            <path d="M26,30 Q44,12 64,22" fill="none" stroke="#2C74B3" stroke-width="9" stroke-linecap="round"/>
+        </symbol>
+    }
+</svg>

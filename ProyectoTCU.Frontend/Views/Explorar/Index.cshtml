@@ -1,0 +1,77 @@
+@model ExplorarViewModel
+@{
+    ViewData["Title"] = "Explorar";
+    var r = Model.Resultado;
+}
+
+<div class="page-head">
+    <div class="container">
+        <h1 class="h2 mb-0">Explorar publicaciones</h1>
+        <p class="text-secondary mb-0">@r.Total publicación(es) disponibles</p>
+    </div>
+</div>
+
+<div class="container py-4">
+    @* La búsqueda es en vivo (JS); el form no recarga. Sin JS, los filtros no aplican,
+       pero la grilla inicial se renderiza igual desde el servidor. *@
+    <form id="form-explorar" class="row g-2 mb-4" onsubmit="return false;">
+        <div class="col-sm-6 col-lg-4">
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search text-secondary"></i></span>
+                <input id="f-buscar" value="@Model.Buscar" class="form-control" placeholder="Buscar por título o resumen…" autocomplete="off" />
+            </div>
+        </div>
+        <div class="col-sm-3 col-lg-3">
+            <select id="f-categoria" class="form-select" asp-items="Model.CategoriasDisponibles">
+                <option value="">Todas las categorías</option>
+            </select>
+        </div>
+        <div class="col-sm-3 col-lg-3">
+            <select id="f-nivel" class="form-select" asp-items="Model.NivelesDisponibles">
+                <option value="">Todos los niveles</option>
+            </select>
+        </div>
+    </form>
+
+    <div id="resultados-explorar">
+        <partial name="_ResultadosExplorar" model="Model" />
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var cont = document.getElementById('resultados-explorar');
+            var fb = document.getElementById('f-buscar');
+            var fc = document.getElementById('f-categoria');
+            var fn = document.getElementById('f-nivel');
+            if (!cont) return;
+
+            var t;
+            function cargar(page) {
+                var params = new URLSearchParams();
+                if (fb && fb.value) params.set('buscar', fb.value);
+                if (fc && fc.value) params.set('categoriaId', fc.value);
+                if (fn && fn.value) params.set('nivelId', fn.value);
+                if (page) params.set('page', page);
+                fetch('@Url.Action("Buscar")?' + params.toString())
+                    .then(function (resp) { return resp.text(); })
+                    .then(function (html) { cont.innerHTML = html; });
+            }
+
+            // Búsqueda en vivo (debounced) mientras se escribe; sin Enter, sin recargar.
+            fb && fb.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { cargar(1); }, 250); });
+            fc && fc.addEventListener('change', function () { cargar(1); });
+            fn && fn.addEventListener('change', function () { cargar(1); });
+
+            // Paginación AJAX (delegada sobre los enlaces del partial).
+            cont.addEventListener('click', function (e) {
+                var a = e.target.closest('[data-page]');
+                if (!a) return;
+                e.preventDefault();
+                var p = parseInt(a.getAttribute('data-page'), 10);
+                if (!isNaN(p) && p >= 1) cargar(p);
+            });
+        })();
+    </script>
+}

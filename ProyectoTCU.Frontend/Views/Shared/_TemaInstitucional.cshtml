@@ -1,0 +1,26 @@
+@inject ProyectoTCU.Backend.Services.IConfiguracionInstitucionalService Config
+@*
+    Va en el <head>. Inyecta los colores institucionales (Configuración Institucional)
+    como variables CSS, derivando los tonos con color-mix. Y aplica el tema (claro/oscuro)
+    guardado en localStorage antes de pintar, para evitar parpadeo.
+*@
+@{
+    var tema = await Config.ObtenerTemaAsync();
+}
+<style>
+    :root{
+        --azul:@tema.ColorPrimario; --bs-primary:@tema.ColorPrimario; --bs-primary-rgb:@tema.ColorPrimarioRgb;
+        --azul-700:color-mix(in srgb, @tema.ColorPrimario 82%, #000);
+        --azul-50:color-mix(in srgb, @tema.ColorPrimario 12%, #fff);
+        --verde:@tema.ColorSecundario; --verde-700:color-mix(in srgb, @tema.ColorSecundario 82%, #000);
+        --verde-50:color-mix(in srgb, @tema.ColorSecundario 12%, #fff);
+    }
+</style>
+<script>
+    (function () {
+        try {
+            var t = localStorage.getItem('tema-app');
+            if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-bs-theme', t);
+        } catch (e) { }
+    })();
+</script>

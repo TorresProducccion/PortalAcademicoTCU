@@ -1,0 +1,29 @@
+@model Publicacion
+@{
+    var gradiente = Model.Categoria?.Color == "verde" ? "g-verde" : "g-azul";
+    var icono = Model.Categoria?.Icono ?? "bi-journal-text";
+}
+<a class="card h-100 card-hover shadow-sm border text-reset"
+   asp-controller="Explorar" asp-action="Detalle" asp-route-slug="@Model.Slug">
+    @if (Model.PortadaArchivo is not null)
+    {
+        <div class="img-card" style="background-image:url('/contenido/portada/@Model.Id');background-size:cover;background-position:center"></div>
+    }
+    else
+    {
+        <div class="img-card @gradiente"><i class="bi @icono"></i></div>
+    }
+    <div class="card-body d-flex flex-column">
+        <div><span class="badge-cat @(Model.Categoria?.Color == "verde" ? "verde" : "")">@(Model.Categoria?.Nombre ?? "General")</span></div>
+        <h3 class="h6 mt-2 mb-1">@Model.Titulo</h3>
+        @if (!string.IsNullOrWhiteSpace(Model.Resumen))
+        {
+            <p class="small text-secondary mb-2">@Model.Resumen</p>
+        }
+        <div class="d-flex gap-3 small text-secondary border-top pt-2 mt-auto">
+            <span><i class="bi bi-mortarboard"></i> @(Model.Nivel?.Nombre ?? "—")</span>
+            <span><i class="bi bi-person"></i> @(Model.Autor?.NombreCompleto ?? "—")</span>
+            <span><i class="bi bi-eye"></i> @Model.Lecturas</span>
+        </div>
+    </div>
+</a>

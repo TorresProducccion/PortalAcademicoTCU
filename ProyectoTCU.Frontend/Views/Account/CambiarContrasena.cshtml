@@ -1,0 +1,43 @@
+@model CambiarContrasenaViewModel
+@{
+    ViewData["Title"] = "Cambiar contraseña";
+}
+
+<div class="page-head">
+    <div class="container">
+        <h1 class="h2 mb-0">Cambiar contraseña</h1>
+        <p class="text-secondary mb-0">La nueva contraseña no puede ser igual a ninguna de las últimas 3 utilizadas.</p>
+    </div>
+</div>
+
+<div class="container py-5" style="max-width:460px">
+    <div class="card border p-4">
+        <form asp-action="CambiarContrasena" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+            <div class="mb-3">
+                <label asp-for="PasswordActual" class="form-label small fw-semibold"></label>
+                <input asp-for="PasswordActual" class="form-control" placeholder="••••••••" />
+                <span asp-validation-for="PasswordActual" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PasswordNueva" class="form-label small fw-semibold"></label>
+                <input asp-for="PasswordNueva" class="form-control" placeholder="••••••••" />
+                <span asp-validation-for="PasswordNueva" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ConfirmarPassword" class="form-label small fw-semibold"></label>
+                <input asp-for="ConfirmarPassword" class="form-control" placeholder="••••••••" />
+                <span asp-validation-for="ConfirmarPassword" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Actualizar contraseña</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,81 @@
+@model MiCuentaViewModel
+@{
+    ViewData["Title"] = "Mi cuenta";
+    var iniciales = string.Concat(Model.Usuario.NombreCompleto
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpper(p[0])));
+}
+
+<div class="page-head">
+    <div class="container">
+        <h1 class="h2 mb-0">Mi cuenta</h1>
+        <p class="text-secondary mb-0">Tu perfil y tu actividad en el portal</p>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="row g-3">
+        <div class="col-md-5 col-lg-4">
+            <div class="card border p-4 text-center">
+                <div class="avatar mx-auto mb-2" style="width:64px;height:64px;font-size:1.4rem">@iniciales</div>
+                <h2 class="h5 mb-0">@Model.Usuario.NombreCompleto</h2>
+                <div class="small text-secondary">@Model.Usuario.Email</div>
+                <div class="mt-2">
+                    <span class="badge bg-azul-50 text-azul-700">@Model.Rol</span>
+                    @foreach (var compania in Model.Companias)
+                    {
+                        <span class="badge bg-verde-50 text-verde-700">@compania</span>
+                    }
+                </div>
+                <div class="small text-secondary mt-2">
+                    Miembro desde @Model.Usuario.FechaCreacion.ToLocalTime().ToString("MMM yyyy")
+                </div>
+                <a class="btn btn-sm btn-outline-primary mt-3" asp-action="CambiarContrasena">
+                    <i class="bi bi-key"></i> Cambiar contraseña
+                </a>
+            </div>
+        </div>
+        <div class="col-md-7 col-lg-8">
+            <div class="card border mb-3">
+                <div class="card-header bg-white fw-semibold"><i class="bi bi-chat-dots text-primary"></i> Mis comentarios (@Model.Comentarios.Count)</div>
+                <div class="list-group list-group-flush small">
+                    @if (Model.Comentarios.Count == 0)
+                    {
+                        <div class="list-group-item text-secondary">Aún no has comentado ninguna publicación.</div>
+                    }
+                    @foreach (var comentario in Model.Comentarios)
+                    {
+                        <div class="list-group-item">
+                            En <em>@(comentario.Publicacion?.Titulo ?? "—")</em> — "@comentario.Contenido"
+                            <span class="text-secondary" style="font-size:.78rem">· @comentario.FechaCreacion.ToLocalTime().ToString("dd MMM yyyy")</span>
+                            @if (comentario.Estado == EstadoComentario.Oculto)
+                            {
+                                <span class="badge rounded-pill bg-secondary-subtle text-secondary">Oculto por moderación</span>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="card border">
+                <div class="card-header bg-white fw-semibold"><i class="bi bi-download text-primary"></i> Mis descargas (@Model.Descargas.Count)</div>
+                <div class="list-group list-group-flush small">
+                    @if (Model.Descargas.Count == 0)
+                    {
+                        <div class="list-group-item text-secondary">Aún no has descargado recursos.</div>
+                    }
+                    @foreach (var descarga in Model.Descargas)
+                    {
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-file-earmark-pdf text-primary"></i> @(descarga.Recurso?.Nombre ?? "—")
+                                <span class="text-secondary" style="font-size:.78rem">· @descarga.Fecha.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>
+                            </span>
+                            @if (descarga.Recurso is not null)
+                            {
+                                <a class="text-primary" asp-controller="Recursos" asp-action="Descargar" asp-route-id="@descarga.RecursoId" title="Descargar de nuevo"><i class="bi bi-download"></i></a>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

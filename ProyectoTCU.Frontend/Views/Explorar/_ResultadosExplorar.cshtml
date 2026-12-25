@@ -1,0 +1,44 @@
+@model ExplorarViewModel
+@*
+    Resultados de Explorar (grilla + paginación). Se renderiza server-side y la vista
+    Explorar/Index lo refresca por fetch para la búsqueda en vivo (sin recargar la página).
+*@
+@{
+    var r = Model.Resultado;
+}
+@if (r.Items.Count == 0)
+{
+    <div class="card border p-5 text-center text-secondary">
+        <i class="bi bi-search fs-2 mb-2"></i>
+        No encontramos publicaciones con esos filtros.
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var pub in r.Items)
+        {
+            <div class="col"><partial name="_PublicacionCardPublica" model="pub" /></div>
+        }
+    </div>
+}
+
+@if (r.TotalPages > 1)
+{
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(r.TienePrevia ? "" : "disabled")">
+                <a class="page-link" href="#" data-page="@(r.Page - 1)">«</a>
+            </li>
+            @for (var i = 1; i <= r.TotalPages; i++)
+            {
+                <li class="page-item @(i == r.Page ? "active" : "")">
+                    <a class="page-link" href="#" data-page="@i">@i</a>
+                </li>
+            }
+            <li class="page-item @(r.TieneSiguiente ? "" : "disabled")">
+                <a class="page-link" href="#" data-page="@(r.Page + 1)">»</a>
+            </li>
+        </ul>
+    </nav>
+}

@@ -1,0 +1,159 @@
+/* ===========================================================
+   El Niño y la Bola — Sistema de diseño
+   Portado del prototipo Bootstrap 5 (variables, componentes,
+   navbar, hero, dashboard). Bootstrap se carga por CDN en los
+   layouts; aquí solo viven los estilos propios del portal.
+   =========================================================== */
+
+:root{
+  --bs-primary:#2C74B3; --bs-primary-rgb:44,116,179;
+  --azul:#2C74B3; --azul-700:#1F5C92; --azul-50:#E9F2FA;
+  --verde:#5BA82E; --verde-700:#447F22; --verde-50:#EBF4E0;
+  --tinta:#3A3D45; --tenue:#9A9DA6; --linea:#E7EAEF;
+  --bs-body-color:#3A3D45;
+  --bs-body-font-family:'Inter',system-ui,sans-serif;
+  --bs-border-radius:.85rem; --bs-border-radius-lg:1rem; --bs-border-radius-sm:.6rem;
+}
+body{background:#F6F8FB}
+h1,h2,h3,h4,h5,h6,.navbar-brand,.fw-display{font-family:'Outfit',sans-serif}
+
+.btn{font-weight:600;border-radius:50rem}
+.btn-primary{--bs-btn-bg:var(--azul);--bs-btn-border-color:var(--azul);--bs-btn-hover-bg:var(--azul-700);--bs-btn-hover-border-color:var(--azul-700);--bs-btn-active-bg:var(--azul-700)}
+.btn-outline-primary{--bs-btn-color:var(--azul);--bs-btn-border-color:var(--azul);--bs-btn-hover-bg:var(--azul);--bs-btn-hover-border-color:var(--azul);--bs-btn-active-bg:var(--azul)}
+.btn-light-soft{background:#fff;border:1px solid var(--linea);color:var(--tinta)}
+
+.text-primary{color:var(--azul)!important}
+.bg-primary{background:var(--azul)!important}
+.bg-azul-50{background:var(--azul-50)} .text-azul-700{color:var(--azul-700)!important}
+.text-verde{color:var(--verde)!important} .bg-verde-50{background:var(--verde-50)} .text-verde-700{color:var(--verde-700)!important}
+
+a{text-decoration:none;cursor:pointer}
+
+.badge-cat{background:var(--azul-50);color:var(--azul-700);font-weight:600;border-radius:50rem;padding:.35em .8em;font-size:.72rem}
+.badge-cat.verde{background:var(--verde-50);color:var(--verde-700)}
+
+.brand-mark{width:38px;height:34px;flex:0 0 auto}
+
+.card{border-color:var(--linea)}
+.card-hover{transition:.2s;cursor:pointer}
+.card-hover:hover{transform:translateY(-4px);box-shadow:0 10px 26px rgba(30,40,60,.08)!important;border-color:#cfd8e3}
+
+.img-card{height:150px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:2.6rem}
+.g-azul{background:linear-gradient(135deg,#3D8FD6,#2C74B3)}
+.g-verde{background:linear-gradient(135deg,#74C04A,#5BA82E)}
+.g-indigo{background:linear-gradient(135deg,#5E7CE2,#3F5BC4)}
+.g-teal{background:linear-gradient(135deg,#37B0A6,#1F8A80)}
+.g-amber{background:linear-gradient(135deg,#E8A23D,#C9821F)}
+
+.navbar{background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--linea)}
+.nav-link{color:#6B6E78;font-weight:500}
+.nav-link:hover,.nav-link.active{color:var(--azul)}
+
+.hero{background:linear-gradient(180deg,var(--azul-50),#fff);padding:4rem 0 3rem}
+.hero h1{font-size:2.9rem;font-weight:700;letter-spacing:-.02em}
+
+.cat-ico{width:48px;height:48px;border-radius:.8rem;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex:0 0 auto}
+.eyebrow{font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--verde)}
+.stat-num{font-family:'Outfit';font-weight:700;font-size:2.1rem;color:var(--azul);line-height:1}
+.page-head{background:linear-gradient(180deg,var(--azul-50),#fff);padding:2.5rem 0 1.4rem}
+
+footer{background:#fff;border-top:1px solid var(--linea)}
+footer a{color:var(--tenue);font-size:.9rem;display:block;padding:.2rem 0}
+footer a:hover{color:var(--azul)}
+
+/* ===== DASHBOARD ===== */
+.dash{display:flex;min-height:100vh}
+.dash-side{width:252px;background:#fff;border-right:1px solid var(--linea);padding:1rem .8rem;flex:0 0 auto}
+.dash-side .nav-link{color:#6B6E78;border-radius:.7rem;padding:.55rem .8rem;font-size:.92rem;display:flex;gap:.65rem;align-items:center;margin-bottom:2px}
+.dash-side .nav-link:hover{background:#F6F8FB}
+.dash-side .nav-link.active{background:var(--azul-50);color:var(--azul);font-weight:600}
+.dash-side .nav-link i{font-size:1.1rem}
+.dash-main{flex:1;min-width:0;background:#F6F8FB}
+.dash-top{background:#fff;border-bottom:1px solid var(--linea);padding:.8rem 1.5rem;display:flex;align-items:center;gap:.8rem}
+.dash-body{padding:1.5rem}
+
+.metric{background:#fff;border:1px solid var(--linea);border-radius:1rem;padding:1.1rem 1.2rem}
+.metric .ic{width:42px;height:42px;border-radius:.7rem;display:flex;align-items:center;justify-content:center;font-size:1.3rem}
+
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--verde-50);color:var(--verde-700);display:flex;align-items:center;justify-content:center;font-weight:600;font-family:'Outfit';flex:0 0 auto}
+.avatar.dropdown-toggle::after{display:none}
+
+.table thead th{font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;color:var(--tenue);font-weight:600}
+
+@media(max-width:768px){
+  .dash{flex-direction:column}
+  .dash-side{width:100%;border-right:none;border-bottom:1px solid var(--linea)}
+  .hero h1{font-size:2.1rem}
+}
+
+/* ── Loader global (overlay + spinner Bootstrap 5) ───────────── */
+.app-loader{
+  position:fixed; inset:0; z-index:2000;
+  display:none; align-items:center; justify-content:center;
+  background:rgba(246,248,251,.66); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
+}
+.app-loader.is-active{display:flex}
+.app-loader__box{
+  display:flex; align-items:center; gap:.75rem;
+  background:#fff; border:1px solid var(--linea); border-radius:var(--bs-border-radius);
+  padding:1rem 1.3rem; box-shadow:0 12px 32px rgba(30,40,60,.14);
+  color:var(--tinta); font-weight:600;
+}
+.app-loader__box .spinner-border{color:var(--azul); width:1.6rem; height:1.6rem}
+@media(prefers-reduced-motion:reduce){
+  .app-loader__box .spinner-border,.btn .spinner-border{animation-duration:1.4s}
+}
+
+/* ── Modo oscuro (Bootstrap 5.3 data-bs-theme) ───────────────── */
+/* Bootstrap ya adapta formularios, tablas, modales, dropdowns y DataTables;
+   aquí solo se ajustan los componentes propios y las superficies en blanco. */
+[data-bs-theme=dark]{
+  --linea:#2b2f36; --tinta:#e6e8ec; --tenue:#9aa0ab;
+  --bs-body-color:#e6e8ec; --bs-body-bg:#15171c;
+  --azul-50:color-mix(in srgb, var(--azul) 26%, #15171c);
+  --verde-50:color-mix(in srgb, var(--verde) 26%, #15171c);
+}
+[data-bs-theme=dark] body{background:#15171c}
+[data-bs-theme=dark] .navbar{background:rgba(26,29,35,.94);border-bottom-color:var(--linea)}
+[data-bs-theme=dark] .nav-link{color:#aeb3bd}
+[data-bs-theme=dark] .btn-light-soft{background:#1f232a;border-color:var(--linea);color:var(--tinta)}
+[data-bs-theme=dark] .hero,
+[data-bs-theme=dark] .page-head{background:linear-gradient(180deg,color-mix(in srgb,var(--azul) 18%,#15171c),#15171c)}
+[data-bs-theme=dark] footer{background:#1a1d23;border-top-color:var(--linea)}
+[data-bs-theme=dark] .dash-side,
+[data-bs-theme=dark] .dash-top,
+[data-bs-theme=dark] .metric,
+[data-bs-theme=dark] .card{background:#1a1d23;border-color:var(--linea)}
+[data-bs-theme=dark] .dash-main{background:#15171c}
+[data-bs-theme=dark] .dash-side .nav-link{color:#aeb3bd}
+[data-bs-theme=dark] .dash-side .nav-link:hover{background:#1f232a}
+[data-bs-theme=dark] .app-loader{background:rgba(13,15,18,.66)}
+[data-bs-theme=dark] .app-loader__box{background:#1a1d23;border-color:var(--linea);color:var(--tinta)}
+[data-bs-theme=dark] .bg-white{background-color:#1a1d23!important}
+[data-bs-theme=dark] .bg-light{background-color:#1f232a!important}
+[data-bs-theme=dark] .table{--bs-table-bg:transparent}
+
+/* ── Mega-menú del portal (navbar público) ───────────────────── */
+.navbar .dropdown-menu{border-color:var(--linea);border-radius:.85rem}
+.navbar .dropdown-item:active{background:var(--azul)}
+.mega-menu{padding:1.1rem;min-width:min(40rem,92vw);max-width:96vw}
+@media(min-width:992px){.mega-menu{min-width:42rem}}
+.mega-menu-title{font-family:'Outfit',sans-serif;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--azul);margin:0 0 .4rem;padding-left:.4rem}
+.mega-menu-list{list-style:none;padding:0;margin:0}
+.mega-menu-list a{display:block;padding:.32rem .5rem;border-radius:.5rem;color:#6B6E78;font-size:.9rem;font-weight:500}
+.mega-menu-list a:hover{background:var(--azul-50);color:var(--azul)}
+[data-bs-theme=dark] .mega-menu-list a{color:#aeb3bd}
+[data-bs-theme=dark] .mega-menu-list a:hover{color:#8fbdec}
+
+/* ── Firma del desarrollador (footer del portal y del panel) ─── */
+.firma-dev{color:var(--tenue)}
+.firma-dev strong{color:var(--azul);font-weight:600}
+.dash-foot{padding:.85rem 1.5rem;border-top:1px solid var(--linea);background:#fff;color:var(--tenue);font-size:.82rem;text-align:center}
+.dash-foot strong{color:var(--azul);font-weight:600}
+[data-bs-theme=dark] .dash-foot{background:#1a1d23;border-top-color:var(--linea)}
+
+/* ── SweetAlert2 (modo oscuro) ───────────────────────────────── */
+[data-bs-theme=dark] .swal2-popup{background:#1a1d23;color:var(--tinta)}
+[data-bs-theme=dark] .swal2-title,
+[data-bs-theme=dark] .swal2-html-container{color:var(--tinta)}
+[data-bs-theme=dark] .swal2-toast{border:1px solid var(--linea)}

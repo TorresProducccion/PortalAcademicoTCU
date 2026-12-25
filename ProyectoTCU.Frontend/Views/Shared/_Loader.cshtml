@@ -1,0 +1,12 @@
+@*
+    Loader global de la plataforma. Se incluye en los layouts (panel y público).
+    El overlay es position:fixed, así que su ubicación en el DOM no afecta el diseño.
+    La lógica (navegación, formularios, spinner en botón) vive en ~/js/loader.js.
+*@
+<div id="app-loader" class="app-loader" role="status" aria-live="polite" aria-hidden="true" data-no-loader>
+    <div class="app-loader__box">
+        <div class="spinner-border" role="status" aria-hidden="true"></div>
+        <span>Cargando…</span>
+    </div>
+</div>
+<script src="~/js/loader.js" asp-append-version="true"></script>

@@ -1,0 +1,55 @@
+@model ProyectoTCU.Frontend.ViewComponents.MegaMenuViewModel
+
+@* ── Mega-menú: Niveles (panel ancho agrupado por Grupo académico) ── *@
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" id="megaNiveles" role="button"
+       data-bs-toggle="dropdown" aria-expanded="false">Niveles</a>
+    <div class="dropdown-menu mega-menu shadow" aria-labelledby="megaNiveles">
+        @if (Model.Grupos.Count == 0)
+        {
+            <p class="text-secondary small mb-0 px-2">Aún no hay niveles disponibles.</p>
+        }
+        else
+        {
+            <div class="row g-2">
+                @foreach (var grupo in Model.Grupos)
+                {
+                    <div class="col-6 col-lg-3">
+                        <h6 class="mega-menu-title">@grupo.Nombre</h6>
+                        <ul class="mega-menu-list">
+                            @foreach (var nivel in grupo.Niveles)
+                            {
+                                <li>
+                                    <a asp-controller="Explorar" asp-action="Index" asp-route-nivelId="@nivel.Id">@nivel.Nombre</a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</li>
+
+@* ── Mega-menú: Categorías (lista con icono) ── *@
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" id="megaCategorias" role="button"
+       data-bs-toggle="dropdown" aria-expanded="false">Categorías</a>
+    <ul class="dropdown-menu shadow" aria-labelledby="megaCategorias">
+        @if (Model.Categorias.Count == 0)
+        {
+            <li><span class="dropdown-item-text text-secondary small">Sin categorías por ahora.</span></li>
+        }
+        else
+        {
+            @foreach (var cat in Model.Categorias)
+            {
+                <li>
+                    <a class="dropdown-item" asp-controller="Explorar" asp-action="Index" asp-route-categoriaId="@cat.Id">
+                        <i class="bi @(cat.Icono ?? "bi-tag")"></i> @cat.Nombre
+                    </a>
+                </li>
+            }
+        }
+    </ul>
+</li>

@@ -1,0 +1,34 @@
+@*
+    Scripts de DataTables (Bootstrap 5) + inicialización en español.
+    Se incluye SOLO en los listados del panel vía @@section Scripts, para no
+    chocar con jQuery que ya carga _ValidationScriptsPartial en los formularios.
+    Inicializa toda tabla con la clase «js-datatable»; las columnas marcadas
+    con la clase «no-sort» quedan sin ordenamiento. El cuadro de búsqueda de
+    DataTables filtra en vivo (a medida que se escribe).
+*@
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.min.js"></script>
+<script>
+    $(function () {
+        $('table.js-datatable').each(function () {
+            $(this).DataTable({
+                pageLength: 10,
+                lengthMenu: [[10, 25, 50, -1], [10, 25, 50, 'Todos']],
+                order: [],
+                columnDefs: [{ targets: 'no-sort', orderable: false }],
+                language: {
+                    search: 'Buscar:',
+                    searchPlaceholder: 'escribe para filtrar…',
+                    lengthMenu: 'Mostrar _MENU_ registros',
+                    info: 'Mostrando _START_–_END_ de _TOTAL_',
+                    infoEmpty: 'Sin registros',
+                    infoFiltered: '(filtrado de _MAX_ en total)',
+                    zeroRecords: 'No se encontraron coincidencias',
+                    emptyTable: 'No hay registros disponibles',
+                    paginate: { first: 'Primero', last: 'Último', next: 'Siguiente', previous: 'Anterior' }
+                }
+            });
+        });
+    });
+</script>

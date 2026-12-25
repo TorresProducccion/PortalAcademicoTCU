@@ -1,0 +1,27 @@
+@*
+    Integración global de SweetAlert2 (CDN). Convierte los mensajes flash del servidor
+    (TempData) en toasts y habilita las confirmaciones por data-confirmar (ver notificaciones.js).
+    Se incluye en ambos layouts ANTES del partial _Loader, para que el handler de confirmación
+    se registre antes que el del loader global.
+*@
+@{
+    var exito = TempData["Exito"] as string;
+    var error = TempData["Error"] as string;
+    var advertencia = TempData["Advertencia"] as string;
+    var info = TempData["Info"] as string;
+    var hayMensaje = exito is not null || error is not null || advertencia is not null || info is not null;
+}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@@11/dist/sweetalert2.all.min.js"></script>
+@if (hayMensaje)
+{
+    <script>
+        window.__notif = {
+            exito: @Json.Serialize(exito),
+            error: @Json.Serialize(error),
+            advertencia: @Json.Serialize(advertencia),
+            info: @Json.Serialize(info)
+        };
+    </script>
+}
+<script src="~/js/notificaciones.js" asp-append-version="true"></script>

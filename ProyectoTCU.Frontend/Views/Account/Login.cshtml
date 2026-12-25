@@ -1,0 +1,44 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Iniciar sesión";
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+
+<div class="page-head">
+    <div class="container">
+        <h1 class="h2 mb-0">Iniciar sesión</h1>
+        <p class="text-secondary mb-0">Accede a tu cuenta de El Niño y la Bola.</p>
+    </div>
+</div>
+
+<div class="container py-5" style="max-width:460px">
+    <div class="card border p-4">
+        <form asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label small fw-semibold"></label>
+                <input asp-for="Email" class="form-control" placeholder="tucorreo@@ejemplo.com" autofocus />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label small fw-semibold"></label>
+                <input asp-for="Password" class="form-control" placeholder="••••••••" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="form-check mb-3">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label small"></label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Ingresar</button>
+        </form>
+    </div>
+    <p class="text-secondary small text-center mt-3">¿No tienes cuenta? <a asp-controller="Account" asp-action="Registro">Crear cuenta</a>.</p>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

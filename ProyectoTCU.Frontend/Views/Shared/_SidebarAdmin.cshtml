@@ -1,0 +1,42 @@
+@{
+    var active = ViewData["ActiveMenu"] as string ?? "";
+    Func<string, string> A = key => active == key ? "active" : "";
+    var esAdmin = User.IsInRole("Administrador");
+    var nombreInstitucion = ProyectoTCU.Backend.Services.TemaPorDefecto.Nombre;
+}
+<aside class="dash-side">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold mb-3 px-2" asp-area="" asp-controller="Home" asp-action="Index">
+        <svg class="brand-mark"><use href="#logo" /></svg><span style="font-size:.95rem">@nombreInstitucion</span>
+    </a>
+    <nav class="nav flex-column">
+        @if (esAdmin)
+        {
+            <a class="nav-link @A("resumen")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i> Resumen</a>
+            <a class="nav-link @A("usuarios")" asp-area="Admin" asp-controller="Usuarios" asp-action="Index"><i class="bi bi-people"></i> Usuarios</a>
+            <a class="nav-link @A("companias")" asp-area="Admin" asp-controller="Companias" asp-action="Index"><i class="bi bi-building"></i> Compañías</a>
+        }
+        <a class="nav-link @A("publicaciones")" asp-area="Admin" asp-controller="Publicaciones" asp-action="Index"><i class="bi bi-file-text"></i> Publicaciones</a>
+        @if (esAdmin || User.IsInRole("Coordinador"))
+        {
+            <a class="nav-link @A("aprobaciones")" asp-area="Admin" asp-controller="Aprobaciones" asp-action="Index"><i class="bi bi-clipboard-check"></i> Aprobaciones</a>
+        }
+        @if (esAdmin)
+        {
+            <a class="nav-link @A("categorias")" asp-area="Admin" asp-controller="Categorias" asp-action="Index"><i class="bi bi-tags"></i> Categorías</a>
+            <a class="nav-link @A("niveles")" asp-area="Admin" asp-controller="Niveles" asp-action="Index"><i class="bi bi-mortarboard"></i> Niveles</a>
+        }
+        <a class="nav-link @A("recursos")" asp-area="Admin" asp-controller="Recursos" asp-action="Index"><i class="bi bi-folder"></i> Recursos</a>
+        @if (esAdmin)
+        {
+        }
+        @if (esAdmin || User.IsInRole("Coordinador"))
+        {
+            <a class="nav-link @A("comentarios")" asp-area="Admin" asp-controller="Comentarios" asp-action="Index"><i class="bi bi-chat-dots"></i> Comentarios</a>
+        }
+        @if (esAdmin)
+        {
+            <a class="nav-link @A("auditoria")" asp-area="Admin" asp-controller="Auditoria" asp-action="Index"><i class="bi bi-shield-check"></i> Auditoría</a>
+            <a class="nav-link @A("configuracion")" asp-area="Admin" asp-controller="Configuracion" asp-action="Index"><i class="bi bi-gear"></i> Configuración</a>
+        }
+    </nav>
+</aside>

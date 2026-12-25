@@ -1,0 +1,130 @@
+@model DetallePublicoViewModel
+@{
+    var pub = Model.Publicacion;
+    ViewData["Title"] = pub.Titulo;
+    var gradiente = pub.Categoria?.Color == "verde" ? "g-verde" : "g-azul";
+}
+
+<div class="container py-4" style="max-width:800px">
+    <nav class="small text-secondary py-2">
+        <a asp-controller="Home" asp-action="Index" class="text-secondary">Inicio</a> ›
+        <a asp-controller="Explorar" asp-action="Index" asp-route-categoriaId="@pub.CategoriaId" class="text-secondary">@(pub.Categoria?.Nombre ?? "Explorar")</a> ›
+        <strong class="text-dark">@pub.Titulo</strong>
+    </nav>
+
+    <span class="badge-cat @(pub.Categoria?.Color == "verde" ? "verde" : "")">@(pub.Categoria?.Nombre ?? "General")</span>
+    <h1 class="display-6 fw-bold mt-2">@pub.Titulo</h1>
+
+    <div class="d-flex flex-wrap gap-3 text-secondary small my-3">
+        <span><i class="bi bi-person"></i> @(pub.Autor?.NombreCompleto ?? "—")</span>
+        <span><i class="bi bi-building"></i> @(pub.Compania?.Nombre ?? "—")</span>
+        <span><i class="bi bi-mortarboard"></i> @(pub.Nivel?.Nombre ?? "—")</span>
+        @if (pub.FechaPublicacion is not null)
+        {
+            <span><i class="bi bi-calendar3"></i> @pub.FechaPublicacion.Value.ToLocalTime().ToString("dd MMM yyyy")</span>
+        }
+        <span><i class="bi bi-eye"></i> @pub.Lecturas lecturas</span>
+    </div>
+
+    @if (pub.PortadaArchivo is not null)
+    {
+        <img src="/contenido/portada/@pub.Id" alt="@pub.Titulo" class="rounded-4 mb-4" style="width:100%;max-height:340px;object-fit:cover" />
+    }
+    else
+    {
+        <div class="img-card @gradiente rounded-4 mb-4" style="height:260px;font-size:4rem">
+            <i class="bi @(pub.Categoria?.Icono ?? "bi-journal-text")"></i>
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(pub.Resumen))
+    {
+        <p class="fs-5">@pub.Resumen</p>
+    }
+
+    <div style="white-space:pre-wrap">@pub.Contenido</div>
+
+    @if (pub.PdfArchivo is not null)
+    {
+        <div class="card border p-3 mt-4 d-flex flex-row align-items-center gap-3">
+            <i class="bi bi-file-earmark-pdf text-danger fs-3"></i>
+            <div class="flex-grow-1">
+                <strong class="small">Documento adjunto</strong>
+                <div class="text-secondary" style="font-size:.78rem">@pub.PdfNombreOriginal</div>
+            </div>
+            <a class="btn btn-sm btn-outline-primary" href="/contenido/pdf/@pub.Id"><i class="bi bi-download"></i> Descargar PDF</a>
+        </div>
+    }
+
+    @if (Model.Recursos.Count > 0)
+    {
+        <div class="card border p-4 mt-4">
+            <h2 class="h5 mb-3"><i class="bi bi-folder2-open text-primary"></i> Recursos asociados</h2>
+            @foreach (var recurso in Model.Recursos)
+            {
+                <div class="d-flex align-items-center gap-3 py-2 border-bottom">
+                    <div class="cat-ico bg-azul-50 text-primary" style="width:40px;height:40px;font-size:1.2rem">
+                        <i class="bi bi-file-earmark-pdf"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <strong class="small">@recurso.Nombre</strong>
+                        <div class="text-secondary" style="font-size:.78rem">
+                            PDF · @((recurso.TamanoBytes / 1024.0).ToString("0.#")) KB
+                        </div>
+                    </div>
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="Recursos" asp-action="Descargar" asp-route-id="@recurso.Id"><i class="bi bi-download"></i> Descargar</a>
+                </div>
+            }
+        </div>
+    }
+
+    <div class="card border p-4 mt-4">
+        <h2 class="h5 mb-3"><i class="bi bi-chat-dots text-primary"></i> Comentarios (@Model.Comentarios.Count)</h2>
+
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form asp-action="Comentar" method="post" class="mb-3">
+                <input type="hidden" name="publicacionId" value="@pub.Id" />
+                <input type="hidden" name="slug" value="@pub.Slug" />
+                <textarea name="contenido" class="form-control mb-2" rows="2" maxlength="1000" required
+                          placeholder="Escribe tu comentario…"></textarea>
+                <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-send"></i> Comentar</button>
+            </form>
+        }
+        else
+        {
+            <a class="alert alert-primary d-flex align-items-center gap-2 py-2 text-decoration-none"
+               asp-controller="Account" asp-action="Login">
+                <i class="bi bi-info-circle"></i> Inicia sesión para dejar tu comentario.
+            </a>
+        }
+
+        @foreach (var comentario in Model.Comentarios)
+        {
+            var iniciales = string.Concat((comentario.Usuario?.NombreCompleto ?? "U")
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpper(p[0])));
+            <div class="d-flex gap-3 py-2 border-bottom">
+                <div class="avatar">@iniciales</div>
+                <div>
+                    <strong class="small">@(comentario.Usuario?.NombreCompleto ?? "Usuario")</strong>
+                    <span class="text-secondary" style="font-size:.78rem">· @comentario.FechaCreacion.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>
+                    <p class="small mb-0">@comentario.Contenido</p>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.Relacionadas.Count > 0)
+    {
+        <h2 class="h4 mt-5 mb-3">Relacionadas</h2>
+        <div class="row row-cols-1 row-cols-md-2 g-4 mb-4">
+            @foreach (var rel in Model.Relacionadas)
+            {
+                <div class="col"><partial name="_PublicacionCardPublica" model="rel" /></div>
+            }
+        </div>
+    }
+
+    <a asp-controller="Explorar" asp-action="Index" class="btn btn-light-soft btn-sm mb-5"><i class="bi bi-arrow-left"></i> Volver a explorar</a>
+</div>

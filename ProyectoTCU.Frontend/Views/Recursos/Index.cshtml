@@ -1,0 +1,53 @@
+@model IReadOnlyList<Recurso>
+@{
+    ViewData["Title"] = "Recursos";
+    var categorias = ViewData["Categorias"] as IReadOnlyList<Categoria> ?? Array.Empty<Categoria>();
+    var categoriaId = ViewData["CategoriaId"] as int?;
+}
+
+<div class="page-head">
+    <div class="container">
+        <h1 class="h2 mb-0">Recursos</h1>
+        <p class="text-secondary mb-0">Material descargable organizado por categoría</p>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="d-flex gap-2 flex-wrap mb-4">
+        <a class="badge rounded-pill px-3 py-2 @(categoriaId is null ? "bg-primary" : "bg-white text-secondary border")" asp-action="Index">Todos</a>
+        @foreach (var cat in categorias)
+        {
+            <a class="badge rounded-pill px-3 py-2 @(categoriaId == cat.Id ? "bg-primary" : "bg-white text-secondary border")"
+               asp-action="Index" asp-route-categoriaId="@cat.Id">@cat.Nombre</a>
+        }
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="card border p-5 text-center text-secondary">
+            <i class="bi bi-folder2-open fs-2 mb-2"></i> Aún no hay recursos en esta categoría.
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-2 row-cols-md-4 g-3">
+            @foreach (var recurso in Model)
+            {
+                <div class="col">
+                    <div class="card h-100 border p-3">
+                        <div class="cat-ico bg-azul-50 text-primary mb-2">
+                            <i class="bi bi-file-earmark-pdf"></i>
+                        </div>
+                        <strong class="small">@recurso.Nombre</strong>
+                        <div class="text-secondary mb-2" style="font-size:.78rem">
+                            @(recurso.Categoria?.Nombre ?? "General")@(recurso.Nivel is null ? "" : $" · {recurso.Nivel.Nombre}")
+                        </div>
+                        <a class="btn btn-sm btn-outline-primary w-100 mt-auto" asp-action="Descargar" asp-route-id="@recurso.Id">
+                            <i class="bi bi-download"></i> Descargar
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

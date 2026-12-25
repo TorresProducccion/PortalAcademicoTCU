@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Enlace no válido";
+}
+
+<div class="container py-5" style="max-width:520px">
+    <div class="card border p-4 text-center">
+        <div class="cat-ico bg-light text-secondary mx-auto mb-3" style="width:60px;height:60px;font-size:1.8rem">
+            <i class="bi bi-link-45deg"></i>
+        </div>
+        <h1 class="h5">Enlace de activación no válido</h1>
+        <p class="text-secondary">@(ViewData["MensajeError"] ?? "El enlace no es válido o ya no está disponible.")</p>
+        <a asp-action="Login" class="btn btn-light-soft mx-auto">Ir a iniciar sesión</a>
+    </div>
+</div>

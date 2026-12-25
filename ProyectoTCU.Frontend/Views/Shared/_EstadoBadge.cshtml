@@ -1,0 +1,13 @@
+@using ProyectoTCU.Backend.Models.Enums
+@model EstadoPublicacion
+@{
+    var (css, texto) = Model switch
+    {
+        EstadoPublicacion.Publicado => ("bg-success-subtle text-success", "Publicado"),
+        EstadoPublicacion.Pendiente => ("bg-warning-subtle text-warning-emphasis", "Pendiente"),
+        EstadoPublicacion.Rechazado => ("bg-danger-subtle text-danger", "Rechazado"),
+        EstadoPublicacion.Archivado => ("bg-dark-subtle text-dark", "Archivado"),
+        _ => ("bg-secondary-subtle text-secondary", "Borrador")
+    };
+}
+<span class="badge rounded-pill @css">@texto</span>

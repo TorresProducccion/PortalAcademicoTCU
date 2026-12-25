@@ -1,0 +1,40 @@
+@model ActivarCuentaViewModel
+@{
+    ViewData["Title"] = "Restablecer contraseña";
+}
+
+<div class="page-head">
+    <div class="container">
+        <h1 class="h2 mb-0">Restablecer contraseña</h1>
+        <p class="text-secondary mb-0">Define una nueva contraseña para tu cuenta.</p>
+    </div>
+</div>
+
+<div class="container py-5" style="max-width:460px">
+    <div class="card border p-4">
+        <p class="small text-secondary mb-3"><i class="bi bi-person"></i> Cuenta: <strong>@Model.Email</strong></p>
+        <form asp-action="Restablecer" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+            <input type="hidden" asp-for="Token" />
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label small fw-semibold">Nueva contraseña</label>
+                <input asp-for="Password" class="form-control" placeholder="••••••••" autofocus />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+                <div class="form-text">Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo. No puede ser igual a las últimas 3.</div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ConfirmarPassword" class="form-label small fw-semibold"></label>
+                <input asp-for="ConfirmarPassword" class="form-control" placeholder="••••••••" />
+                <span asp-validation-for="ConfirmarPassword" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-key"></i> Restablecer contraseña</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
